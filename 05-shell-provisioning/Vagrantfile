@@ -1,0 +1,37 @@
+Vagrant.configure("2") do |config|
+  config.vm.box = "ubuntu/jammy64"
+  config.vm.hostname = "shell-provisioning-vm"
+
+  config.vm.network "private_network", ip: "192.168.56.30"
+
+  config.vm.provider "virtualbox" do |vb|
+    vb.name = "05-shell-provisioning"
+    vb.memory = 1024
+    vb.cpus = 2
+  end
+
+  config.vm.provision "shell", inline: <<-SHELL
+    export DEBIAN_FRONTEND=noninteractive
+
+    apt-get update
+    apt-get install -y nginx
+
+    systemctl enable nginx
+    systemctl start nginx
+
+    cat > /var/www/html/index.html <<'HTML'
+    <!DOCTYPE html>
+    <html lang="en">
+      <head>
+        <meta charset="UTF-8">
+        <title>Shell Provisioning</title>
+      </head>
+      <body>
+        <h1>Provisioned by Vagrant Shell</h1>
+      </body>
+    </html>
+HTML
+
+    echo "Shell provisioning completed on $(hostname)"
+  SHELL
+end
